@@ -70,7 +70,8 @@ where $N$ is the normal for our surface defined by $r$. Taking a first order dis
 | `classes.py` | Core implementation: all grid and tree classes for the three-stage pipeline |
 | `math_functions.py` | Mathematical utilities: Möbius transformations, Rodrigues rotation, Householder reflection |
 | `vis.py` | Visualization: 2D Poincaré disk plots (matplotlib) and 3D surface/sphere plots (pyvista) |
-| `mesh.py` | Mesh construction and I/O: builds, saves, and loads pyvista surface meshes |
+| `mesh.py` | Mesh construction and I/O: builds, saves, and loads pyvista surface meshes, and exports 3D-printable STLs |
+| `print_prep.py` | Blender script (run headlessly by `--3d`) that solidifies a thin surface into a watertight, printable STL |
 | `gif_maker.py` | Helper script for assembling figure sequences into animated GIFs |
 | `numerical_explorations/` | Parameter sweep scripts for exploring solution families |
 | `meshes/` | Pre-built mesh files (`.vtk` and `.stl`) ready to download and explore |
@@ -92,6 +93,7 @@ pip install -r requirements.txt
 - [PyVista](https://pyvista.org/)
 - [Numba](https://numba.pydata.org/)
 - [imageio](https://imageio.readthedocs.io/)
+- [Blender](https://www.blender.org/download/) (optional, only for `--3d`; tested with 5.2). Not a pip package — install it separately. It is found automatically if it is on your `PATH`, in the `BLENDER` environment variable, or in the standard install location; otherwise pass `--blender PATH`.
 
 ## Usage
 
@@ -160,6 +162,20 @@ By default this shows the Poincaré disk plot and the K-surface in R³ as a wire
 | `--f_type_surf` | `vtk` | File format: `vtk`, `vtp`, `stl`, `obj` |
 | `--load_surf` | — | Path to a saved mesh file; skips the pipeline and plots directly |
 
+### 3D printing options
+
+The K-surface is an infinitely thin shell, which a slicer cannot print. `--3d` runs the full pipeline and plots as usual, then (once the plot windows are closed) hands the surface to Blender, which scales it so its largest dimension is `--size_3d` mm and thickens it into walls `--thickness_3d` mm thick. The result is a watertight, single-body STL saved to `meshes/print_ready/`. After saving, a short report confirms it is watertight and gives its size and volume. `--3d` also works with `--load_surf`, turning any saved mesh into a printable one.
+
+| Argument | Default | Description |
+|---|---|---|
+| `--3d` | off | Save a watertight, 3D-printable STL (requires Blender) |
+| `--f_name_3d` | `test` | Filename stem; saves to `meshes/print_ready/<name>.stl` |
+| `--size_3d` | `100` | Largest dimension of the print, in mm |
+| `--thickness_3d` | `1.5` | Wall thickness, in mm (try `2.0` for delicate high-`n` discs on FDM) |
+| `--blender` | auto | Path to the Blender executable |
+
+`print_prep.py` can also be run directly on a folder of thin-surface STLs: `blender --background --python print_prep.py -- --input <folder> --output <folder> --size 100 --thickness 1.5`.
+
 ### Examples
 
 ```bash
@@ -189,6 +205,15 @@ python main.py --prune -R 3.0
 
 # Tile a phi0=pi/3 surface 6 times to fill the hyperbolic disk
 python main.py --full 3
+
+# Plot a pruned, tiled disc, then save a printable STL to meshes/print_ready/test.stl
+python main.py -R 3 --full 3 --prune --3d
+
+# Same, but named, 150 mm across, with 2 mm walls
+python main.py -R 3 --full 3 --prune --3d --f_name_3d my_disc --size_3d 150 --thickness_3d 2
+
+# Make a printable STL from a previously saved mesh
+python main.py --load_surf meshes/vtk_surfs/depth_3.vtk --3d --f_name_3d depth_3
 ```
 
 ## Citation
