@@ -5,6 +5,7 @@ __pycache__/
 figs/
 .claude/
 meshes/untracked
+meshes/print_ready/
 
 # OS / editor
 .vscode/

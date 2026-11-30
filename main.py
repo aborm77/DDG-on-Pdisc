@@ -135,12 +135,38 @@ def main():
     parser.add_argument('--load_surf', type=str, default=None,
                         help='path to a saved mesh file to load and plot directly')
 
+    # 3D printing (requires Blender)
+    parser.add_argument('--3d', dest='three_d', action='store_true',
+                        help='after plotting, save a watertight 3D-printable STL '
+                             '(requires Blender)')
+    parser.add_argument('--f_name_3d', type=str, default='test',
+                        help='file name for the 3D-printable STL, saved to meshes/print_ready/')
+    parser.add_argument('--size_3d', type=float, default=100.0,
+                        help='largest dimension of the 3D print, in mm')
+    parser.add_argument('--thickness_3d', type=float, default=1.5,
+                        help='wall thickness of the 3D print, in mm')
+    parser.add_argument('--blender', type=str, default=None,
+                        help='path to the Blender executable (default: $BLENDER, '
+                             'PATH, then standard install locations)')
+
     args = parser.parse_args()
+
+    if args.three_d:
+        # Fail before the (possibly long) pipeline and plots if Blender is missing
+        blender = mesh.find_blender(args.blender)
+        name_3d = args.f_name_3d[:-4] if args.f_name_3d.lower().endswith('.stl') else args.f_name_3d
+        path_3d = f'meshes/print_ready/{name_3d}.stl'
+
+    def save_3d(surf):
+        surf.save_print(path_3d, size=args.size_3d,
+                        thickness=args.thickness_3d, blender=blender)
 
     if args.load_surf:
         loaded = mesh.Surf_create.load(args.load_surf)
         vis.Surf_plot(loaded, plt_bps=args.plt_bps,
                       plt_surf=True, plt_wireframe=False, plt_bds=False)
+        if args.three_d:
+            save_3d(loaded)
         return
 
     # If you are viewing this in an IDE you can change the main parameters here
@@ -184,13 +210,16 @@ def main():
     else:
         f_path = None
     tiling_transforms = _make_tiling_transforms(args.full) if args.full is not None else None
-    vis.Surf_plot(sherman.base,
-                  plt_bps=args.plt_bps, plt_bds=args.plt_bds,
-                  plt_surf=args.plt_surf,
-                  plt_wireframe=args.plt_wireframe and not args.energy,
-                  save_path=f_path, tiling_transforms=tiling_transforms,
-                  sol_grid=jeff.base if args.energy else None,
-                  plt_energy=args.energy)
+    surf_plot = vis.Surf_plot(sherman.base,
+                              plt_bps=args.plt_bps, plt_bds=args.plt_bds,
+                              plt_surf=args.plt_surf,
+                              plt_wireframe=args.plt_wireframe and not args.energy,
+                              save_path=f_path, tiling_transforms=tiling_transforms,
+                              sol_grid=jeff.base if args.energy else None,
+                              plt_energy=args.energy)
+    if args.three_d:
+        # surf_plot.surf is the full mesh (pruned/tiled) that was just shown
+        save_3d(surf_plot.surf)
 
 if __name__ == '__main__':
     main()
