@@ -16,6 +16,26 @@ and
 > Alexander Bobenko and Ulrich Pinkall, *J. Differential Geometry* 43 (1996), 527–611.
 > Available: https://page.math.tu-berlin.de/~bobenko/papers/1996_Bob_Pin_K.pdf
 
+## Contents
+
+- [Smooth Theory](#smooth-theory)
+- [Discrete Differential Geometric Approach](#discrete-differential-geometric-approach)
+- [File Structure](#file-structure)
+- [Meshes](#meshes)
+- [Dependencies](#dependencies)
+- [Usage](#usage)
+  - [Geometry / solver](#geometry--solver)
+  - [Pruning, tiling, and energy](#pruning-tiling-and-energy)
+  - [Plots to show](#plots-to-show)
+  - [Poincaré disk plot options](#poincaré-disk-plot-options)
+  - [Arc plot options](#arc-plot-options-used-with---arc)
+  - [Surface plot options](#surface-plot-options)
+  - [3D printing options](#3d-printing-options)
+  - [Examples](#examples)
+- [Citation](#citation)
+- [AI Disclaimer](#ai-disclaimer)
+- [Summary](#summary)
+
 ## Smooth Theory
 
 Why do certain strange, curly, crenelated shapes appear in nature? We hypothesize that surfaces in nature are approximately minimizing elastic energy
@@ -164,7 +184,7 @@ By default this shows the Poincaré disk plot and the K-surface in R³ as a wire
 
 ### 3D printing options
 
-The K-surface is an infinitely thin shell, which a slicer cannot print. `--3d` runs the full pipeline and plots as usual, then (once the plot windows are closed) hands the surface to Blender, which scales it so its largest dimension is `--size_3d` mm and thickens it into walls `--thickness_3d` mm thick. The result is a watertight, single-body STL saved to `meshes/print_ready/`. After saving, a short report confirms it is watertight and gives its size and volume. `--3d` also works with `--load_surf`, turning any saved mesh into a printable one.
+K-surfaces are properly 2D so we must extrude them if we wish to 3D print them. `--3d` runs the full pipeline and plots as usual, then (once the plot windows are closed) hands the surface to Blender, which scales it so its largest dimension is `--size_3d` mm and thickens it into walls `--thickness_3d` mm thick. The result is a watertight, single-body STL saved to `meshes/print_ready/`. After saving, a short report confirms it is watertight and gives its size and volume. `--3d` also works with `--load_surf`, turning any saved mesh into a printable one.
 
 | Argument | Default | Description |
 |---|---|---|
